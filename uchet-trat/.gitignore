@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+data/
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+.vercel/
+uchet-trat
