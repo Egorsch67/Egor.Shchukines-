@@ -1,0 +1,9 @@
+2026/11/27 20:15:30 method=GET path="/ping" status=200 duration=2µs
+2026/11/27 20:15:30 method=POST path="/ping" status=405 duration=2µs
+2026/11/27 20:15:30 method=GET path="/expenses" status=303 duration=7µs
+2026/11/27 20:15:31 method=GET path="/expenses" status=200 duration=565µs
+2026/11/27 20:15:31 method=POST path="/expenses" status=422 duration=330µs
+2026/11/27 20:15:31 method=POST path="/expenses" status=303 duration=520µs
+2026/11/27 20:15:31 method=GET path="/api/stats/by-month" status=200 duration=107µs
+2026/11/27 20:15:31 method=GET path="/expenses/export" status=200 duration=115µs
+2026/11/27 20:15:30 method=GET path="/panic" status=500 duration=783µs
