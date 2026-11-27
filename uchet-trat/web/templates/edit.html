@@ -1,0 +1,11 @@
+{{define "content"}}
+<section class="narrow">
+  <p><a class="small-link" href="/expenses">К списку расходов</a></p>
+  <h1>Редактировать трату</h1>
+  <form method="post" action="/expenses/{{.EditID}}/edit" class="panel stack">
+    <input type="hidden" name="_csrf" value="{{.CSRF}}">
+    {{template "expense-fields" .}}
+    <div class="button-row"><button class="button" type="submit">Сохранить</button><a class="button button-outline" href="/expenses">Отмена</a></div>
+  </form>
+</section>
+{{end}}

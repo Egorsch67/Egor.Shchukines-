@@ -1,0 +1,53 @@
+{{define "content"}}
+<div class="page-heading">
+  <div><p class="eyebrow">Личный журнал</p><h1>Мои расходы</h1><p class="lead">История трат и учёт по категориям.</p></div>
+  <a class="button button-outline" href="/expenses/export">Скачать CSV</a>
+</div>
+{{range .Budgets}}{{if gt .Spent .Limit}}
+<p class="notice notice-warning" role="status">Лимит за текущий месяц превышен. <strong>{{.Category}}:</strong> {{money .Spent}} из {{money .Limit}}. <a href="/planning">Открыть лимиты</a></p>
+{{end}}{{end}}
+<div class="summary">
+  <div class="summary-main"><span>Сумма по выборке</span><strong>{{money .Total}}</strong></div>
+  <div class="summary-count"><span>Записей в выборке</span><strong>{{.Count}}</strong></div>
+</div>
+<div class="expense-grid">
+  <section class="panel journal" aria-labelledby="history-title">
+    <div class="panel-heading"><h2 id="history-title">История трат</h2></div>
+    <form class="filters" method="get" action="/expenses" aria-label="Фильтры расходов">
+      <div class="field"><label for="filter-category">Категория</label><select name="category" id="filter-category">
+        <option value="">Все категории</option>
+        {{range .Categories}}<option value="{{.ID}}" {{if eq (id .ID) (index $.Form "filter_category")}}selected{{end}}>{{.Name}}</option>{{end}}
+      </select></div>
+      <div class="field"><label for="from">Дата от</label><input id="from" type="date" name="from" min="1900-01-01" max="9999-12-31" value="{{index .Form "filter_from"}}"></div>
+      <div class="field"><label for="to">Дата до</label><input id="to" type="date" name="to" min="1900-01-01" max="9999-12-31" value="{{index .Form "filter_to"}}"></div>
+      <div class="filter-actions"><button class="button button-subtle" type="submit">Применить</button>{{if or (index .Form "filter_category") (index .Form "filter_from") (index .Form "filter_to")}}<a class="small-link" href="/expenses">Сбросить</a>{{end}}</div>
+    </form>
+    {{if .Expenses}}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Трата</th><th scope="col">Дата</th><th scope="col" class="amount">Сумма</th><th scope="col"><span class="sr-only">Действия</span></th></tr></thead>
+        <tbody>{{range .Expenses}}
+          <tr>
+            <td><div class="expense-cell"><span class="category-icon category-{{.CategoryID}}" aria-hidden="true">{{categoryIcon .CategoryID}}</span><div><strong>{{.Description}}</strong><small>{{.Category}}</small></div></div></td>
+            <td class="table-date"><time datetime="{{.Date}}">{{date .Date}}</time></td>
+            <td class="amount">{{money .Amount}}</td>
+            <td><div class="table-actions"><a href="/expenses/{{.ID}}/edit" aria-label="Редактировать «{{.Description}}»" title="Редактировать">✎</a>
+            <form method="post" action="/expenses/{{.ID}}/delete" data-confirm="Удалить эту трату?"><input type="hidden" name="_csrf" value="{{$.CSRF}}"><button type="submit" aria-label="Удалить «{{.Description}}»" title="Удалить">×</button></form></div></td>
+          </tr>
+        {{end}}</tbody>
+      </table>
+    </div>
+    {{else}}
+    <div class="empty"><span class="empty-icon" aria-hidden="true">▤</span><h3>{{if or (index .Form "filter_category") (index .Form "filter_from") (index .Form "filter_to")}}Траты не найдены{{else}}Журнал пока пуст{{end}}</h3><p>{{if or (index .Form "filter_category") (index .Form "filter_from") (index .Form "filter_to")}}Измените или сбросьте фильтры.{{else}}Добавьте первую трату через форму.{{end}}</p></div>
+    {{end}}
+  </section>
+  <section class="panel add-panel" aria-labelledby="add-title">
+    <div class="panel-heading"><h2 id="add-title">Новая трата</h2></div>
+    <form class="stack" action="/expenses" method="post">
+      <input type="hidden" name="_csrf" value="{{.CSRF}}">
+      {{template "expense-fields" .}}
+      <button class="button" type="submit"><span aria-hidden="true">＋</span> Добавить трату</button>
+    </form>
+  </section>
+</div>
+{{end}}

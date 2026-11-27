@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>{{.Title}}{{if ne .Title "Учёт личных трат"}} · Расходник{{end}}</title>
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/theme.js"></script>
+  <script src="/static/app.js" defer></script>
+  {{block "head" .}}{{end}}
+</head>
+<body>
+<a class="skip-link" href="#main">К содержанию</a>
+<header class="topbar">
+  <div class="container header-inner">
+    <a class="brand" href="{{if .User.ID}}/expenses{{else}}/{{end}}"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>Расходник</a>
+    {{if .User.ID}}
+    <nav aria-label="Основное меню" class="nav">
+      <a href="/expenses" {{if eq .Section "expenses"}}aria-current="page"{{end}}>Расходы</a>
+      <a href="/stats" {{if eq .Section "stats"}}aria-current="page"{{end}}>Статистика</a>
+      <a href="/planning" {{if eq .Section "planning"}}aria-current="page"{{end}}>Планирование</a>
+    </nav>
+    {{else}}
+    <nav aria-label="Основное меню" class="nav"><a href="/about">О проекте</a></nav>
+    {{end}}
+    <div class="header-actions">
+      <button type="button" class="theme" aria-label="Включить тёмную тему" title="Переключить тему" id="theme" aria-pressed="false"><span aria-hidden="true">◐</span></button>
+      {{if .User.ID}}
+      <form action="/logout" method="post"><input type="hidden" name="_csrf" value="{{.CSRF}}"><button class="button button-outline compact" type="submit">Выйти</button></form>
+      {{else if ne .Section "login"}}
+      <a class="button button-outline compact" href="/login">Войти</a>
+      {{else}}
+      <a class="button button-outline compact" href="/register">Регистрация</a>
+      {{end}}
+    </div>
+  </div>
+</header>
+<main id="main" class="container main">
+  {{if .Notice}}<p class="notice" role="status">{{.Notice}}</p>{{end}}
+  {{if .Error}}<p class="notice notice-error" role="alert">{{.Error}}</p>{{end}}
+  {{template "content" .}}
+</main>
+<footer class="footer"><div class="container footer-inner"><a href="/about">О проекте</a><span>Учёт личных трат</span></div></footer>
+</body>
+</html>
+
+{{define "expense-fields"}}
+<div class="field">
+  <label for="amount">Сумма, ₽</label>
+  <input id="amount" name="amount" inputmode="decimal" placeholder="0,00" maxlength="14" value="{{index .Form "amount"}}" required {{with index .Errors "amount"}}aria-invalid="true" aria-describedby="amount-error"{{end}}>
+  {{with index .Errors "amount"}}<span class="field-error" id="amount-error">{{.}}</span>{{end}}
+</div>
+<div class="field">
+  <label for="description">Описание</label>
+  <input id="description" name="description" placeholder="Например, продукты на неделю" maxlength="160" value="{{index .Form "description"}}" required {{with index .Errors "description"}}aria-invalid="true" aria-describedby="description-error"{{end}}>
+  {{with index .Errors "description"}}<span class="field-error" id="description-error">{{.}}</span>{{end}}
+</div>
+<div class="field">
+  <label for="category">Категория</label>
+  <select id="category" name="category" required {{with index .Errors "category"}}aria-invalid="true" aria-describedby="category-error"{{end}}>
+    <option value="">Выберите категорию</option>
+    {{range .Categories}}<option value="{{.ID}}" {{if eq (id .ID) (index $.Form "category")}}selected{{end}}>{{.Name}}</option>{{end}}
+  </select>
+  {{with index .Errors "category"}}<span class="field-error" id="category-error">{{.}}</span>{{end}}
+</div>
+<div class="field">
+  <label for="date">{{if eq .Section "planning"}}Дата первого списания{{else}}Дата{{end}}</label>
+  <input id="date" type="date" name="date" min="1900-01-01" max="9999-12-31" value="{{index .Form "date"}}" required {{with index .Errors "date"}}aria-invalid="true" aria-describedby="date-error"{{end}}>
+  {{with index .Errors "date"}}<span class="field-error" id="date-error">{{.}}{{if index $.Form "date"}} <span>Введено: {{index $.Form "date"}}.</span>{{end}}</span>{{end}}
+</div>
+{{end}}

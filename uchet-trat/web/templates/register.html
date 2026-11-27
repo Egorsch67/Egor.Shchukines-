@@ -1,0 +1,26 @@
+{{define "content"}}
+<section class="auth panel">
+  <h1>Регистрация</h1>
+  <p class="muted">Создайте аккаунт, чтобы вести личный журнал расходов.</p>
+  <form class="stack" method="post" action="/register">
+    <input type="hidden" name="_csrf" value="{{.CSRF}}">
+    <div class="field">
+      <label for="email">Электронная почта</label>
+      <input id="email" type="email" name="email" autocomplete="username" maxlength="254" value="{{index .Form "email"}}" required {{with index .Errors "email"}}aria-invalid="true" aria-describedby="email-error"{{end}}>
+      {{with index .Errors "email"}}<span class="field-error" id="email-error">{{.}}</span>{{end}}
+    </div>
+    <div class="field">
+      <label for="password">Пароль</label>
+      <input id="password" type="password" name="password" autocomplete="new-password" minlength="8" maxlength="72" required aria-describedby="{{if index .Errors "password"}}password-error{{else}}password-hint{{end}}" {{with index .Errors "password"}}aria-invalid="true"{{end}}>
+      {{with index .Errors "password"}}<span class="field-error" id="password-error">{{.}}</span>{{else}}<span class="hint" id="password-hint">Минимум 8 символов.</span>{{end}}
+    </div>
+    <div class="field">
+      <label for="confirm">Повторите пароль</label>
+      <input id="confirm" type="password" name="confirm" autocomplete="new-password" minlength="8" maxlength="72" required {{with index .Errors "confirm"}}aria-invalid="true" aria-describedby="confirm-error"{{end}}>
+      {{with index .Errors "confirm"}}<span class="field-error" id="confirm-error">{{.}}</span>{{end}}
+    </div>
+    <button class="button" type="submit">Создать аккаунт</button>
+  </form>
+  <p class="auth-switch">Уже есть аккаунт? <a href="/login">Войти</a></p>
+</section>
+{{end}}

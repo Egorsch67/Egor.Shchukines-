@@ -1,0 +1,31 @@
+{{define "head"}}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js" integrity="sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ" crossorigin="anonymous" defer></script>
+<script src="/static/stats.js" defer></script>
+{{end}}
+{{define "content"}}
+<div class="page-heading"><div><h1>Статистика</h1><p class="lead">Распределение трат и динамика расходов по месяцам.</p></div></div>
+<div class="stats-grid">
+  <section class="panel chart-card" aria-labelledby="category-title">
+    <div class="panel-heading"><h2 id="category-title">По категориям</h2></div>
+    <form id="category-form" class="chart-filter">
+      <div class="field"><label for="start">Дата от</label><input type="date" name="from" id="start" min="1900-01-01" max="9999-12-31" value="{{index .Form "from"}}"></div>
+      <div class="field"><label for="end">Дата до</label><input type="date" name="to" id="end" min="1900-01-01" max="9999-12-31" value="{{index .Form "to"}}"></div>
+      <button type="submit" class="button button-subtle">Показать</button>
+    </form>
+    <p class="chart-message" id="category-message" role="status"></p>
+    <div class="chart chart-donut"><canvas id="category-chart" role="img" aria-label="Круговая диаграмма расходов по категориям"></canvas></div>
+    <ul class="chart-data" id="category-data" aria-label="Суммы по категориям"></ul>
+  </section>
+  <section class="panel chart-card" aria-labelledby="month-title">
+    <div class="panel-heading"><h2 id="month-title">По месяцам</h2></div>
+    <form id="month-form" class="chart-filter">
+      <div class="field"><label for="year">Год</label><input id="year" name="year" type="number" min="1900" max="9999" step="1" value="{{.Year}}" required></div>
+      <button type="submit" class="button button-subtle">Показать</button>
+    </form>
+    <p class="chart-message" id="month-message" role="status"></p>
+    <div class="chart"><canvas id="month-chart" role="img" aria-label="Столбчатая диаграмма расходов по месяцам"></canvas></div>
+    <details><summary>Суммы по месяцам</summary><ul class="chart-data" id="month-data"></ul></details>
+  </section>
+</div>
+<noscript><p class="notice notice-warning">Включите JavaScript, чтобы загрузить графики.</p></noscript>
+{{end}}

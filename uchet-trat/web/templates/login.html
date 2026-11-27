@@ -1,0 +1,13 @@
+{{define "content"}}
+<section class="auth panel">
+  <h1>Вход</h1>
+  <p class="muted">Войдите, чтобы открыть свой журнал расходов.</p>
+  <form class="stack" method="post" action="/login">
+    <input type="hidden" name="_csrf" value="{{.CSRF}}">
+    <div class="field"><label for="email">Электронная почта</label><input id="email" type="email" name="email" autocomplete="username" maxlength="254" value="{{index .Form "email"}}" required></div>
+    <div class="field"><label for="password">Пароль</label><input id="password" type="password" name="password" autocomplete="current-password" maxlength="72" required></div>
+    <button class="button" type="submit">Войти</button>
+  </form>
+  <p class="auth-switch">Первый раз здесь? <a href="/register">Создать аккаунт</a></p>
+</section>
+{{end}}

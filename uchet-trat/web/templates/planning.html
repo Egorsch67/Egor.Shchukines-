@@ -1,0 +1,46 @@
+{{define "content"}}
+<div class="page-heading"><div><h1>Планирование</h1><p class="lead">Месячные лимиты и регулярные траты.</p></div></div>
+<div class="stats-grid">
+  <section class="panel stack" aria-labelledby="budget-title">
+    <div class="panel-heading"><h2 id="budget-title">Лимиты по категориям</h2><p class="muted">Траты за {{.Period}}</p></div>
+    {{if .Budgets}}<ul class="plan-list">{{range .Budgets}}
+      <li class="plan-item">
+        <div class="plan-name"><span class="category-icon category-{{.CategoryID}}" aria-hidden="true">{{categoryIcon .CategoryID}}</span><strong>{{.Category}}</strong>
+          <form action="/planning/budget/{{.CategoryID}}/delete" method="post" data-confirm="Удалить этот лимит?"><input type="hidden" name="_csrf" value="{{$.CSRF}}"><button class="icon-button" aria-label="Удалить лимит «{{.Category}}»" type="submit">×</button></form></div>
+        <progress value="{{percent .Spent .Limit}}" max="100" aria-label="Использовано по категории {{.Category}}" {{if gt .Spent .Limit}}class="over"{{end}}></progress>
+        <div class="plan-meta"><span>{{money .Spent}} из {{money .Limit}}</span>{{if gt .Spent .Limit}}<strong class="field-error">Лимит превышен</strong>{{end}}</div>
+      </li>
+    {{end}}</ul>{{else}}<p class="muted">Лимитов пока нет.</p>{{end}}
+    <form action="/planning/budget" method="post" class="stack subform">
+      <h3>Установить лимит</h3>
+      <input type="hidden" name="_csrf" value="{{.CSRF}}">
+      <div class="field"><label for="budget-category">Категория лимита</label><select name="category" id="budget-category" required {{with index .Errors "budget_category"}}aria-invalid="true" aria-describedby="budget-category-error"{{end}}>
+        <option value="">Выберите категорию</option>
+        {{range .Categories}}<option value="{{.ID}}" {{if eq (id .ID) (index $.Form "budget_category")}}selected{{end}}>{{.Name}}</option>{{end}}
+      </select>{{with index .Errors "budget_category"}}<span class="field-error" id="budget-category-error">{{.}}</span>{{end}}</div>
+      <div class="field"><label for="budget-amount">Лимит на месяц, ₽</label><input id="budget-amount" name="amount" inputmode="decimal" maxlength="14" value="{{index .Form "budget_amount"}}" placeholder="0,00" required {{with index .Errors "budget_amount"}}aria-invalid="true" aria-describedby="budget-amount-error"{{end}}>{{with index .Errors "budget_amount"}}<span class="field-error" id="budget-amount-error">{{.}}</span>{{end}}</div>
+      <button class="button" type="submit">Сохранить лимит</button>
+    </form>
+  </section>
+  <section class="panel stack" aria-labelledby="recurring-title">
+    <div class="panel-heading"><h2 id="recurring-title">Регулярные траты</h2><p class="muted">Наступившие списания добавляются при открытии журнала, статистики, планирования или экспорте.</p></div>
+    {{if .Recurring}}<ul class="plan-list">{{range .Recurring}}
+      <li class="plan-item">
+        <div class="plan-name"><span class="category-icon category-{{.CategoryID}}" aria-hidden="true">{{categoryIcon .CategoryID}}</span><strong>{{.Description}}</strong>
+        <form action="/planning/recurring/{{.ID}}/delete" method="post" data-confirm="Остановить повторение этой траты?"><input type="hidden" name="_csrf" value="{{$.CSRF}}"><button class="icon-button" aria-label="Остановить «{{.Description}}»" type="submit">×</button></form></div>
+        <div class="plan-meta"><span>{{frequency .Frequency}} · {{money .Amount}}</span><span>Далее {{date .Date}}</span></div>
+      </li>
+    {{end}}</ul>{{else}}<p class="muted">Регулярных трат пока нет.</p>{{end}}
+    <form action="/planning/recurring" method="post" class="stack subform">
+      <h3>Запланировать трату</h3>
+      <input type="hidden" name="_csrf" value="{{.CSRF}}">
+      {{template "expense-fields" .}}
+      <div class="field"><label for="frequency">Периодичность</label><select id="frequency" name="frequency" required {{with index .Errors "frequency"}}aria-invalid="true" aria-describedby="frequency-error"{{end}}>
+        <option value="monthly" {{if eq (index .Form "frequency") "monthly"}}selected{{end}}>Ежемесячно</option>
+        <option value="weekly" {{if eq (index .Form "frequency") "weekly"}}selected{{end}}>Еженедельно</option>
+      </select>{{with index .Errors "frequency"}}<span class="field-error" id="frequency-error">{{.}}</span>{{end}}</div>
+      <button class="button" type="submit">Запланировать</button>
+    </form>
+  </section>
+</div>
+{{end}}
